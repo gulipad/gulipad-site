@@ -23,6 +23,12 @@ Claude orchestrated two other agents, Astra and Neon. For the hard parts (the ca
 
 "It looks like a really high-end game" is honest feedback, but it doesn't tell anyone what to change. What moved the needle was asking for research first: perception studies on what makes a render read as real, and then real-time lighting papers to replace the hand-tuned light with actual physics.
 
+## Sound design is (kind of) solved
+
+This is the part that surprised me most. I think sound design for this kind of project is basically solved, because the models can now *listen*. Astra 6.3 takes audio as a native input, so Claude set up a loop: Astra gathered real recordings (rain on a roof, tyres on wet asphalt, wipers, and a YouTube clip of an actual R19 cabin at motorway speed), we rendered the game's own sound to a file with a fixed, repeatable scenario, and Astra listened to both side by side and told us what was off. Then it changed the code and listened again, for a dozen rounds or so.
+
+The fun part is that nothing it hears ends up in the game. There are no samples at all (except the radio): every sound is white noise and a few oscillators, shaped in code. The engine is a ~3,240 rpm firing pattern in fifth gear, tuned by ear against that R19 recording, and a lorry passing is filtered noise moved around your head with distance and Doppler. Pretty cool.
+
 ## If it looks scripted, it probably is
 
 The water pooling in the corner of the window was a keyframed animation at first, and it was obvious. The fix was always the same: make it part of the same simulation - same drops, same air, same gravity - and let the behaviour come out of it.
