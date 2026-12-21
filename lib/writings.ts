@@ -87,7 +87,7 @@ export function getWritings(): WritingMeta[] {
       const slug = f.replace(/\.md$/, "");
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { body, transcript, ...meta } = parse(slug, readFileSync(join(WRITINGS_DIR, f), "utf8"));
-      return meta;
+      return { ...meta, hasTranscript: !!transcript };
     })
     .sort((a, b) => b.date.localeCompare(a.date));
 }

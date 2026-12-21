@@ -8,6 +8,8 @@ interface LinkPreviewBadgeProps {
   display: string;
   openInNewTab?: boolean;
   isBlocked?: boolean;
+  /** Just the badge, no hover preview (e.g. heavy pages that would boot inside the preview). */
+  noPreview?: boolean;
 }
 
 /**
@@ -20,6 +22,7 @@ const LinkPreviewBadge: React.FC<LinkPreviewBadgeProps> = ({
   display,
   openInNewTab = true,
   isBlocked = false,
+  noPreview = false,
 }) => {
   const [showPreview, setShowPreview] = useState(false);
   const [coords, setCoords] = useState({ x: 0, y: 0, width: 0 });
@@ -124,8 +127,8 @@ const LinkPreviewBadge: React.FC<LinkPreviewBadgeProps> = ({
   return (
     <span
       className="inline-block"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      onMouseEnter={noPreview ? undefined : handleMouseEnter}
+      onMouseLeave={noPreview ? undefined : handleMouseLeave}
     >
       {/* The Badge */}
       <a
