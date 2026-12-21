@@ -49,6 +49,21 @@ def user_text(content):
     return "\n".join(texts), images
 
 
+WORKER = re.compile(r"^\s*─+ From: .*?\n\s*Subject: (.*?)\n", re.S)
+
+
+def system_message(text):
+    """Messages that reached the chat as 'user' but weren't typed by me.
+    Returns None for a real prompt, "" to drop it, or an event line to show instead."""
+    head = text.lstrip()[:400]
+    if head.startswith(("<task-notification", "<tool_result", "<command-")) or "[SYSTEM NOTIFICATION" in head:
+        return ""
+    m = WORKER.match(text)
+    if m:  # an Orca worker (another agent) reporting back
+        return "Report from a worker agent: " + m.group(1).strip()
+    return None
+
+
 def clean_prompt(text):
     text = NOISE.sub("", text)
     # Pasted blocks become markdown quotes so they read as "pasted in".
@@ -110,7 +125,10 @@ def main(path, slug, stop=None):
                 messages.append({"role": "event", "text": "Context window full: the conversation was summarised and carried on.", "ts": ts})
                 continue
             text, images = user_text(r["message"]["content"])
-            if text.lstrip().startswith(("<task-notification", "<tool_result", "<command-")):
+            sysmsg = system_message(text)
+            if sysmsg is not None:
+                if sysmsg:
+                    flush(); messages.append({"role": "event", "text": redact(sysmsg), "ts": ts})
                 continue
             if isinstance(r["message"]["content"], list) and any(b.get("type") == "tool_result" for b in r["message"]["content"]):
                 continue
@@ -122,7 +140,14 @@ def main(path, slug, stop=None):
             if text or images:
                 add_user(text, ts, images=images)
         elif t == "attachment" and (r.get("attachment") or {}).get("type") == "queued_command":
-            text = clean_prompt(str(r["attachment"].get("prompt") or ""))
+            pr = r["attachment"].get("prompt") or ""
+            raw = user_text(pr)[0] if isinstance(pr, list) else str(pr)
+            sysmsg = system_message(raw)
+            if sysmsg is not None:
+                if sysmsg:
+                    flush(); messages.append({"role": "event", "text": redact(sysmsg), "ts": ts})
+                continue
+            text = clean_prompt(raw)
             if text:
                 # Sent while Claude was mid-task; Claude picks it up inside the running turn.
                 flush()

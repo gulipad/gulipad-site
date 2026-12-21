@@ -31,6 +31,9 @@ interface OtherProject {
   tags: string[];
   link?: string;
   isBlocked?: boolean;
+  /** Slug of a writing about how it was built (e.g. the AI chat behind it). */
+  writing?: string;
+  writingLabel?: string;
 }
 
 const projects: Project[] = [
@@ -233,6 +236,15 @@ const projects: Project[] = [
 
 const otherProjects: OtherProject[] = [
   {
+    title: "Droplet Racer",
+    description:
+      "The rainy backseat of a 90s Renault 19, in the browser: watch the drops race down the window while lorries overtake you and the radio plays. Built in a weekend with Claude Code.",
+    tags: ["WebGL", "Claude Code"],
+    link: "https://backseat.gulipad.com",
+    writing: "droplet-racer",
+    writingLabel: "Read the full AI chat",
+  },
+  {
     title: "Carlo",
     description:
       "A WhatsApp bot that sends the daily Gospel and Saints to its users. Inspired by Saint Carlo Acutis. Can't guarantee it's working — stopped supporting it as AI got much better.",
@@ -282,7 +294,7 @@ const otherProjects: OtherProject[] = [
   },
 ];
 
-const LAST_UPDATED = "2026-10-01";
+const LAST_UPDATED = "2026-12-21";
 
 const ProjectsPanel: React.FC<PanelProps & { writings: WritingMeta[] }> = ({
   writings,
@@ -464,6 +476,17 @@ const ProjectsPanel: React.FC<PanelProps & { writings: WritingMeta[] }> = ({
                 <p className="text-gray-400 text-sm mb-3">
                   {project.description}
                 </p>
+                {project.writing && (
+                  <Link
+                    href={`/writings/${project.writing}`}
+                    className="group inline-block text-sm text-gray-300 hover:text-white mb-3"
+                  >
+                    {project.writingLabel ?? "How I built it"}
+                    <span className="inline-block ml-1 text-gray-500 transition-transform group-hover:translate-x-1">
+                      →
+                    </span>
+                  </Link>
+                )}
                 <div className="flex flex-wrap gap-2">
                   {project.tags.map((tag, tagIndex) => (
                     <span
