@@ -31,6 +31,8 @@ interface OtherProject {
   tags: string[];
   link?: string;
   isBlocked?: boolean;
+  /** No hover preview of the link. */
+  noPreview?: boolean;
   /** Slug of a writing about how it was built (e.g. the AI chat behind it). */
   writing?: string;
   writingLabel?: string;
@@ -241,6 +243,7 @@ const otherProjects: OtherProject[] = [
       "The rainy backseat of a 90s Renault 19, in the browser: watch the drops race down the window while lorries overtake you and the radio plays. Built in a weekend with Claude Code.",
     tags: ["WebGL", "Claude Code"],
     link: "https://backseat.gulipad.com",
+    noPreview: true,
     writing: "droplet-racer",
     writingLabel: "Read the full AI chat",
   },
@@ -399,7 +402,7 @@ const ProjectsPanel: React.FC<PanelProps & { writings: WritingMeta[] }> = ({
                 Builds of a different kind: things I've written over the years.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {writings.map((writing) => (
+                {writings.filter((w) => !w.hasTranscript).map((writing) => (
                   <Link
                     key={writing.slug}
                     href={`/writings/${writing.slug}`}
@@ -438,6 +441,56 @@ const ProjectsPanel: React.FC<PanelProps & { writings: WritingMeta[] }> = ({
                   </Link>
                 ))}
               </div>
+
+              {writings.some((w) => w.hasTranscript) && (
+                <>
+                  <h3 className="text-2xl font-bold mb-2 mt-10">AI chat transcripts 🤖</h3>
+                  <p className="text-gray-300 mb-6">
+                    How some of my builds were made with AI: a short write-up, then
+                    the whole conversation - every prompt and every reply.
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {writings.filter((w) => w.hasTranscript).map((writing) => (
+                      <Link
+                        key={writing.slug}
+                        href={`/writings/${writing.slug}`}
+                        className="group bg-gray-800/50 rounded-lg border border-gray-700 p-6 flex flex-col
+                                   hover:bg-gray-800/80 hover:border-gray-500 transition-colors"
+                      >
+                        <h3 className="text-xl font-semibold">
+                          {writing.title}
+                          <span className="inline-block ml-1 text-gray-500 transition-transform group-hover:translate-x-1">
+                            →
+                          </span>
+                        </h3>
+                        <p className="text-gray-400 text-sm mt-2 flex-grow">
+                          {writing.description}
+                        </p>
+                        <div className="flex flex-wrap gap-2 mt-4 items-center">
+                          <span className="px-2 py-1 bg-gray-700/50 rounded-full text-xs">
+                            {writing.date.slice(0, 4)}
+                          </span>
+                          <span className="px-2 py-1 bg-gray-700/50 rounded-full text-xs">
+                            {formatReadingTime(writing.readingMinutes)}
+                          </span>
+                          <span
+                            className="px-2 py-1 bg-gray-700/50 rounded-full text-xs leading-none"
+                            title={`Written in ${writing.language}`}
+                            aria-label={`Written in ${writing.language}`}
+                          >
+                            {languageFlag(writing.language)}
+                          </span>
+                          {writing.label && (
+                            <span className="px-2 py-1 bg-gray-700/50 rounded-full text-xs">
+                              {writing.label}
+                            </span>
+                          )}
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           )}
 
@@ -466,6 +519,7 @@ const ProjectsPanel: React.FC<PanelProps & { writings: WritingMeta[] }> = ({
                       link={project.link}
                       display="Visit"
                       isBlocked={project.isBlocked}
+                      noPreview={project.noPreview}
                     />
                   ) : (
                     <span className="px-2 py-1 bg-gray-700/50 rounded-full text-xs text-gray-300">

@@ -14,6 +14,8 @@ export interface WritingMeta {
   video?: string; // shown under the header
   videoCaption?: string;
   readingMinutes: number;
+  /** true when the piece ships with the AI conversation behind it */
+  hasTranscript?: boolean;
 }
 
 export function formatWritingDate(date: string): string {
